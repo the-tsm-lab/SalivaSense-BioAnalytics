@@ -1,4 +1,4 @@
-import streamlit as st
+ import streamlit as st
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
@@ -31,13 +31,53 @@ FAQ_DATA = [
     },
     {
         "question": "How does salivary Heme Oxygenase-1 (HO-1) relate to Parkinson's disease?",
-        "answer": "Salivary HO-1 is significantly elevated in patients with idiopathic Parkinson's disease compared to healthy controls as an adaptive cellular defense against oxidative stress and neuroinflammation. Pooled meta-analysis shows strong diagnostic accuracy (pooled AUC = 0.848, p < 0.001), independent of age, sex, comorbidities, and L-dopa medication.",
-        "citation": "Nijakowski et al. (2024), Cells, 13(4), 340 — Sections 3 & 4.2; Maciejczyk et al. (2020) — Section 5.6"
+        "answer": (
+            "Three case-control studies measured salivary HO-1 by ELISA. Two (Song 2018; Galindez 2021) "
+            "found higher levels in people with Parkinson's disease (PD) than in healthy controls; a third "
+            "(Cressatti 2020) found no significant difference. The two studies that reported ROC analysis gave "
+            "AUCs of 0.76 (early-stage PD vs controls) and 0.86, and the review pooled them to AUC 0.848 "
+            "(SE 0.024, p < 0.001). Reports on whether HO-1 separates PD from other neurodegenerative "
+            "conditions are mixed."
+        ),
+        "limitations": (
+            "The pooled estimate combines only two studies. All included studies were case-control designs. "
+            "The authors note that HO-1's role in PD is not fully explained and that discrepancies between "
+            "studies need further investigation. This is a research finding, not a diagnostic test."
+        ),
+        "citation": "Nijakowski et al. (2024), Cells, 13(4), 340 — Sections 3, 4.2 and 4.11"
     },
     {
         "question": "What happens to total and oligomeric alpha-synuclein in the saliva of Parkinson's patients?",
-        "answer": "Meta-analysis across 12 studies demonstrates that salivary total alpha-synuclein (t-α-syn) is significantly decreased in PD patients (SMD = -0.458, p = 0.017), whereas oligomeric alpha-synuclein (o-α-syn) is significantly elevated (SMD = 1.165, p = 0.001). Thus, the o-α-syn/t-α-syn ratio serves as a key diagnostic indicator.",
-        "citation": "Nijakowski et al. (2024), Cells, 13(4), 340 — Section 3 (Table 4) & Section 4.1"
+        "answer": (
+            "Across 12 studies, total salivary alpha-synuclein (t-α-syn) was lower on average in PD "
+            "(pooled SMD -0.458, 95% CI -0.835 to -0.081, p = 0.017), although 7 of the 12 studies found no "
+            "significant difference on their own. Oligomeric alpha-synuclein (o-α-syn), studied in 5 "
+            "meta-analysed studies, was higher in PD (pooled SMD 1.165, 95% CI 0.488 to 1.841, p = 0.001). "
+            "Several studies also report a higher o-α-syn/t-α-syn ratio in PD. The ratio was not "
+            "meta-analysed; in two studies that ran ROC analysis its sensitivity was about 67-70% and "
+            "specificity about 70-95%."
+        ),
+        "limitations": (
+            "Studies differed in patient populations, collection and laboratory methods, and the authors "
+            "list heterogeneity and risk of bias as limitations. They conclude that further studies are "
+            "needed before these markers can be relied on for early diagnosis."
+        ),
+        "citation": "Nijakowski et al. (2024), Cells, 13(4), 340 — Sections 3 (Table 4), 4.1 and 4.11"
+    },
+    {
+        "question": "How strong is the evidence for salivary biomarkers in Parkinson's disease?",
+        "answer": (
+            "Nijakowski and colleagues reviewed 30 studies (2,032 participants with PD, 14 countries). All "
+            "were case-control studies (Oxford levels 3-4 for diagnosis); 16 were rated good quality and 14 "
+            "intermediate. The authors conclude that some markers, especially alpha-synuclein, are altered "
+            "in the saliva of people with PD, but that more studies are needed to confirm reliable use for "
+            "early diagnosis."
+        ),
+        "limitations": (
+            "PD diagnosis is still based mainly on clinical criteria; no salivary test is established "
+            "for diagnosis."
+        ),
+        "citation": "Nijakowski et al. (2024), Cells, 13(4), 340 — Sections 1, 2.2, 3 and 5"
     },
     {
         "question": "Why must saliva be collected in a standardized morning window (8:00 AM - 10:00 AM)?",
@@ -144,6 +184,7 @@ with tab1:
             "Why does periodontitis invalidate salivary H2O2 results?",
             "How does salivary HO-1 relate to Parkinson's disease?",
             "What happens to total and oligomeric alpha-synuclein in the saliva of Parkinson's patients?",
+            "How strong is the evidence for salivary biomarkers in Parkinson's disease?",
             "Why must saliva be collected in a standardized morning window (8:00 AM - 10:00 AM)?"
         ]
         selected_sample = st.selectbox("Sample Questions (Quick Test):", ["— Type your own question below —"] + sample_prompts)
@@ -167,6 +208,8 @@ with tab1:
                 matched = FAQ_DATA[best_idx]
                 st.markdown(f"**Matched Topic:** *{matched['question']}*  \n`TF-IDF Cosine Similarity: {best_score:.2f} (Preliminary Threshold ≥ 0.22)`")
                 st.info(matched["answer"])
+                if matched.get("limitations"):
+                    st.caption("**Limitations:** " + matched["limitations"])
                 st.caption(f"📚 **Reference:** {matched['citation']}")
             else:
                 st.warning(
@@ -287,7 +330,7 @@ with tab2:
     m2.metric("Linear Fit (R²)*", f"{r_squared:.4f}" if np.isfinite(r_squared) else "N/A")
     m3.metric("Estimated LOD (3σ/S)*", f"{lod_uM * 1000:.1f} nM" if np.isfinite(lod_uM) else "N/A")
     m4.metric("Derived %CV (from SD)*", f"{mean_cv:.2f}%" if mean_cv is not None else "N/A")
-    m5.metric("Mean Matrix Drift", f"{coated_drift:.1f}%", delta=f"-{uncoated_drift - coated_drift:.1f}% vs. Bare")
+    m5.metric("Mean Matrix Drift", f"{coated_drift:.1f}%", delta=f"-{uncoated_drift - coated_drift:.1f}% vs. Bare", delta_color="inverse")
 
     st.caption(
         "*Analytical Assumptions: R² reflects ordinary least-squares linear fit only and does not independently establish clinical accuracy. "
